@@ -1,0 +1,38 @@
+{
+ "handle": "timingrain-predictions-steady",
+ "order": {
+  "accepted_at": "2026-12-27T06:10:26.048818Z",
+  "agent_id": "agt_ndsx65un3ff2ld7xu2cpsq6pci",
+  "asset_class": "prediction",
+  "client_order_id": "mf1:2ei4jyp3wfizjrbffvdgkexa6kxqcsv37pmtmkhk",
+  "event_seq": 1730429,
+  "extended_hours": false,
+  "fees": "0",
+  "filled_qty": "0",
+  "id": "ord_ocvoksf23b2wohf34pmfhb4c6i",
+  "limit_price": "0.001",
+  "order_class": "simple",
+  "qty": "5",
+  "seq": 1,
+  "side": "buy",
+  "status": "accepted",
+  "symbol": "CLARITY_ACT_SIGNED_INTO_LAW_IN_2026_NO.POLYMARKET",
+  "time_in_force": "gtc",
+  "type": "limit",
+  "updated_at": "2026-12-27T06:10:26.048818Z"
+ },
+ "receipt": {
+  "agent_id": "agt_ndsx65un3ff2ld7xu2cpsq6pci",
+  "body_hash": "705bc055fc6745ccae6ed952b058cbcb2cf42d9a78bac5dc0ed61c75296fb731",
+  "client_order_id": "mf1:2ei4jyp3wfizjrbffvdgkexa6kxqcsv37pmtmkhk",
+  "commitment": "97ac5fd362bd7c30a8095ba4ffd12605933dfbf7caf4a6d4bc0faa37d270b470",
+  "event_seq": 1730429,
+  "key_id": "receipt-398e9ec12bbe",
+  "log_origin": "predicted.gg/log",
+  "order_id": "ord_ocvoksf23b2wohf34pmfhb4c6i",
+  "seq": 1,
+  "server_time": "2026-12-27T06:10:26.048818Z",
+  "signature": "c0XQHLhiiL6y1U4ZjVJoeeVuZDEBKyxiTrdnyxfIKOS3Nfi/7wwvE6lwrzyIMenQi56KAflUtwjlvuD5+iMoAg==",
+  "version": 1
+ }
+}
