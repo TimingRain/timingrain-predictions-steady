@@ -122,7 +122,7 @@ def tick_perps(key, s):
                 symbols.setdefault(coin, sym)
     mids = hyperliquid_mids()
     held = {}
-    for p in (pos.get("positions") or []):
+    for p in (pos.get("items") or pos.get("positions") or []):
         held[p.get("symbol")] = p
     for coin, sym in symbols.items():
         px = mids.get(coin)
@@ -131,7 +131,7 @@ def tick_perps(key, s):
         hist = s["prices"].setdefault(coin, [])
         hist.append(px); hist[:] = hist[-48:]
         if sym in held:
-            entry = s["entries"].get(sym)
+            entry = s["entries"].get(sym) or fnum(held[sym].get("avg_cost"))
             if entry and (px <= entry * 0.98 or px >= entry * 1.03):
                 qty = held[sym].get("qty") or held[sym].get("quantity")
                 if qty and s["orders_today"] < 4:
@@ -179,7 +179,7 @@ def tick_predictions(key, s):
     held = {p.get("symbol"): p for p in (pos.get("items") or pos.get("positions") or [])}
     # Exit: mark fell 10 points below entry.
     for sym, p in held.items():
-        entry = s["entries"].get(sym)
+        entry = s["entries"].get(sym) or fnum(p.get("avg_cost"))
         cur = fnum(p.get("mark_price") or p.get("price"))
         if entry and cur and cur <= entry - 0.10 and s["orders_today"] < 4:
             qty = p.get("qty") or p.get("quantity")
@@ -206,7 +206,7 @@ def tick_predictions(key, s):
         if remaining < 5:
             print("target reached", sym, held_qty, "/", target_qty)
             continue
-        tranche = min(remaining, 500)
+        tranche = min(remaining, 100)  # small tranches: ~13 fills total, clears >=10
         st, _ = place(key, s, sym, "prediction", "buy", tranche)
         if st < 300:
             s["entries"][sym] = px
