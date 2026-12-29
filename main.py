@@ -11,8 +11,11 @@ Strategy (MPPM gamma=10 punishes variance): tiny positions, strict stops,
 few trades per day, goal is steady small gains above the cash line.
 - perps: EMA trend on BTC/ETH/SOL perps, 5% equity notional max per
   position, max 2 positions, -2% stop / +3% take, max 4 orders/day.
-- predictions: buy high-probability contracts (0.85-0.97) with visible
+- predictions: buy high-probability contracts (0.85-0.999) with visible
   liquidity, 2% equity each, max 5, exit if price falls 10 points.
+  Band top widened 2026-12-29: CLARITY_ACT NO drifted to 0.9985 near
+  settlement, above the old 0.997 cap, stalling tranche fills at 8/10;
+  tranche size stays 100 so widening adds fills, not size.
 """
 import json, os, shutil, sys, time, urllib.request, urllib.error
 from decimal import Decimal, ROUND_DOWN
@@ -197,7 +200,7 @@ def tick_predictions(key, s):
         except Exception as e:
             print("gamma price failed", slug, e)
             continue
-        if not px or not (0.85 <= px <= 0.997):
+        if not px or not (0.85 <= px <= 0.999):
             print("skip", sym, "price", px)
             continue
         held_qty = fnum((held.get(sym) or {}).get("qty")) or 0
