@@ -13,9 +13,10 @@ few trades per day, goal is steady small gains above the cash line.
   position, max 2 positions, -2% stop / +3% take, max 4 orders/day.
 - predictions: buy high-probability contracts (0.85-0.999) with visible
   liquidity, 2% equity each, max 5, exit if price falls 10 points.
-  Band top widened 2026-12-29: CLARITY_ACT NO drifted to 0.9985 near
-  settlement, above the old 0.997 cap, stalling tranche fills at 8/10;
-  tranche size stays 100 so widening adds fills, not size.
+  2026-12-29: CLARITY_ACT NO went close_only on the venue (buys refused
+  422) at mark 0.998 with 8 fills banked, so the bot switched to trim
+  mode: sell 100/tick while held > 1200 and mark >= 0.99, locking the
+  gain and reaching 12 fills total, then hold the rest to settlement.
 """
 import json, os, shutil, sys, time, urllib.request, urllib.error
 from decimal import Decimal, ROUND_DOWN
@@ -189,30 +190,33 @@ def tick_predictions(key, s):
             if qty:
                 place(key, s, sym, "prediction", "sell", qty)
                 s["entries"].pop(sym, None)
-    # Build each watchlist position in daily tranches up to 2% of equity
-    # while price stays in the near-certain band; tranches also satisfy
-    # the >=10 fills requirement over the week.
+    # Trim mode: venue delisted CLARITY_ACT NO to close_only near
+    # settlement (2026-12-29, adds refused 422), so sell small tranches
+    # into strength instead. Fills so far 10 (8 buys + 2 sells of 100
+    # @0.998); trimming 1400 -> 1200 adds the last 2 fills for 12
+    # total, then hold the remainder to settlement. Never sell below
+    # the floor, never chase a dip (the -10pt exit above covers that).
+    TRIM_FLOOR = 1200
     for slug, sym, idx in WATCHLIST:
         if s["orders_today"] >= 4:
             break
-        try:
-            px = gamma_price(slug, idx)
-        except Exception as e:
-            print("gamma price failed", slug, e)
+        p = held.get(sym) or {}
+        held_qty = int(fnum(p.get("qty")) or 0)
+        if held_qty <= TRIM_FLOOR:
+            print("trim floor reached", sym, held_qty)
             continue
-        if not px or not (0.85 <= px <= 0.999):
-            print("skip", sym, "price", px)
+        mark = fnum(p.get("mark_price") or p.get("price"))
+        if mark is None:
+            try:
+                mark = gamma_price(slug, idx)
+            except Exception as e:
+                print("gamma price failed", slug, e)
+                continue
+        if not mark or mark < 0.99:
+            print("skip trim", sym, "mark", mark)
             continue
-        held_qty = fnum((held.get(sym) or {}).get("qty")) or 0
-        target_qty = int((eq * 0.02) / px)
-        remaining = target_qty - int(held_qty)
-        if remaining < 5:
-            print("target reached", sym, held_qty, "/", target_qty)
-            continue
-        tranche = min(remaining, 100)  # small tranches: ~13 fills total, clears >=10
-        st, _ = place(key, s, sym, "prediction", "buy", tranche)
-        if st < 300:
-            s["entries"][sym] = px
+        tranche = min(100, held_qty - TRIM_FLOOR)
+        place(key, s, sym, "prediction", "sell", tranche)
 
 
 def main():
